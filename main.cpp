@@ -8,9 +8,9 @@
 #include "aimbot.h"
 
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
-    DWORD pid = mem::FindProcess(L"MuMuPlayer.exe");
+    DWORD pid = mem::FindProcess(L"MuMuNxDevice.exe");
     if (!pid) {
-        MessageBoxW(nullptr, L"MuMuPlayer.exe not found. Start MuMu 12 + So2 first.", L"So2External", MB_ICONERROR);
+        MessageBoxW(nullptr, L"MuMuNxDevice.exe not found. Start MuMu 12 + So2 first.", L"So2External", MB_ICONERROR);
         return 1;
     }
     HANDLE proc = OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION, FALSE, pid);
