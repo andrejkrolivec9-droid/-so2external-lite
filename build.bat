@@ -1,10 +1,10 @@
 @echo off
 set IMGUI=imgui
-set IMGUI_BACKENDS=%IMGUI%\backends
-set IMGUI_SRC=%IMGUI%\imgui.cpp %IMGUI%\imgui_draw.cpp %IMGUI%\imgui_tables.cpp %IMGUI%\imgui_widgets.cpp
+set IMGUI_BACKENDS=imgui\backends
+set IMGUI_SRC=imgui\imgui.cpp imgui\imgui_draw.cpp imgui\imgui_tables.cpp imgui\imgui_widgets.cpp
 
 cl /EHsc /O2 /std:c++20 /W3 ^
-   /I%IMGUI% /I%IMGUI_BACKENDS ^
+   /Iimgui /Iimgui\backends ^
    main.cpp mem.cpp overlay.cpp esp.cpp aimbot.cpp ^
    %IMGUI_SRC% ^
    %IMGUI_BACKENDS%\imgui_impl_win32.cpp ^
