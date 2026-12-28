@@ -1,0 +1,4 @@
+# name              pattern                          instrLen  dispOff
+player_list         48 8B 0D ?? ?? ?? ?? 48 85 C9    7         3
+local_player        48 8B 05 ?? ?? ?? ?? 48 85 C0    7         3
+view_matrix         48 8D 0D ?? ?? ?? ??            7         3
