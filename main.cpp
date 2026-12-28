@@ -1,26 +1,61 @@
 // language: C++, file: main.cpp
-// So2External Lite — ESP + Aimbot, MuMu 12, ImGui menu
+// So2External Lite — ESP + Aimbot, MuMu 12, auto-detect process by memory
 #include <windows.h>
+#include <tlhelp32.h>
+#include <psapi.h>
 #include <imgui.h>
+#include <cstdio>
 #include "mem.h"
 #include "overlay.h"
 #include "esp.h"
 #include "aimbot.h"
 
+#pragma comment(lib, "psapi.lib")
+
+static DWORD FindGameProcess() {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return 0;
+    PROCESSENTRY32W pe{ sizeof(pe) };
+    DWORD bestPid = 0;
+    SIZE_T bestMem = 0;
+
+    if (Process32FirstW(snap, &pe)) {
+        do {
+            if (wcsstr(pe.szExeFile, L"MuMu") == nullptr) continue;
+            HANDLE h = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pe.th32ProcessID);
+            if (!h) continue;
+            PROCESS_MEMORY_COUNTERS pmc{};
+            if (GetProcessMemoryInfo(h, &pmc, sizeof(pmc))) {
+                if (pmc.WorkingSetSize > bestMem) {
+                    bestMem = pmc.WorkingSetSize;
+                    bestPid = pe.th32ProcessID;
+                }
+            }
+            CloseHandle(h);
+        } while (Process32NextW(snap, &pe));
+    }
+    CloseHandle(snap);
+    return bestPid;
+}
+
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
-    DWORD pid = mem::FindProcess(L"MuMuNxDevice.exe");
+    DWORD pid = FindGameProcess();
     if (!pid) {
-        MessageBoxW(nullptr, L"MuMuNxDevice.exe not found. Start MuMu 12 + So2 first.", L"So2External", MB_ICONERROR);
+        MessageBoxW(nullptr, L"MuMu game process not found. Start MuMu 12 + So2 first.", L"So2External", MB_ICONERROR);
         return 1;
     }
+
     HANDLE proc = OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION, FALSE, pid);
     if (!proc) {
         MessageBoxW(nullptr, L"OpenProcess failed. Run as administrator.", L"So2External", MB_ICONERROR);
         return 1;
     }
+
     uintptr_t base = mem::GetModuleBase(pid, L"libil2cpp.so");
+    if (!base) base = mem::GetModuleBase(pid, L"libunity.so");
+    if (!base) base = mem::GetModuleBase(pid, L"libmain.so");
     if (!base) {
-        MessageBoxW(nullptr, L"libil2cpp.so not found.", L"So2External", MB_ICONERROR);
+        MessageBoxW(nullptr, L"libil2cpp.so not found in MuMu process. Try Attach in x64dbg to see module names.", L"So2External", MB_ICONERROR);
         return 1;
     }
 
