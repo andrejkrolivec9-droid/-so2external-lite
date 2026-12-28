@@ -1,5 +1,5 @@
 // language: C++, file: main.cpp
-// So2External Lite — ESP + Aimbot, BlueStacks 5, ImGui menu
+// So2External Lite — ESP + Aimbot, MuMu 12, ImGui menu
 #include <windows.h>
 #include <imgui.h>
 #include "mem.h"
@@ -8,9 +8,9 @@
 #include "aimbot.h"
 
 int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
-    DWORD pid = mem::FindProcess(L"HD-Player.exe");
+    DWORD pid = mem::FindProcess(L"MuMuPlayer.exe");
     if (!pid) {
-        MessageBoxW(nullptr, L"HD-Player.exe not found. Start BlueStacks + So2 first.", L"So2External", MB_ICONERROR);
+        MessageBoxW(nullptr, L"MuMuPlayer.exe not found. Start MuMu 12 + So2 first.", L"So2External", MB_ICONERROR);
         return 1;
     }
     HANDLE proc = OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION, FALSE, pid);
@@ -24,10 +24,10 @@ int APIENTRY WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
         return 1;
     }
 
-    HWND target = FindWindowW(nullptr, L"BlueStacks App Player");
+    HWND target = FindWindowW(nullptr, L"MuMu Player");
     if (!target) target = FindWindowW(nullptr, nullptr);
     if (!target) {
-        MessageBoxW(nullptr, L"BlueStacks window not found.", L"So2External", MB_ICONERROR);
+        MessageBoxW(nullptr, L"MuMu window not found.", L"So2External", MB_ICONERROR);
         return 1;
     }
 
