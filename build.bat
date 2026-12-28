@@ -9,6 +9,6 @@ cl /EHsc /O2 /std:c++20 /W3 ^
    %IMGUI_SRC% ^
    %IMGUI_BACKENDS%\imgui_impl_win32.cpp ^
    %IMGUI_BACKENDS%\imgui_impl_dx11.cpp ^
-   /Fe:so2external.exe /link d3d11.lib dxgi.lib user32.lib gdi32.lib
+   /Fe:so2external.exe /link d3d11.lib dxgi.lib psapi.lib user32.lib gdi32.lib
 if errorlevel 1 ( echo BUILD FAILED & exit /b 1 )
 echo BUILD OK: so2external.exe
